@@ -1,1 +1,123 @@
+ web:
 
+    build:
+
+      context: .
+
+      dockerfile: Dockerfile
+
+ 
+
+    container_name: student-web
+
+ 
+
+    ports:
+
+      - "3000:3000"
+
+ 
+
+    environment:
+
+      DB_HOST: db
+
+      DB_USER: ${DB_USER}
+
+      DB_PASSWORD: ${DB_PASSWORD}
+
+      DB_NAME: ${DB_NAME}
+
+ 
+
+    depends_on:
+
+      db:
+
+        condition: service_healthy
+
+ 
+
+    networks:
+
+      - student-network
+
+ 
+
+    restart: unless-stopped
+
+ 
+
+  # MySQL Database
+
+  db:
+
+    image: mysql:8.4
+
+ 
+
+    container_name: student-db
+
+ 
+
+    environment:
+
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+
+      MYSQL_DATABASE: ${DB_NAME}
+
+      MYSQL_USER: ${DB_USER}
+
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+
+ 
+
+    volumes:
+
+      - student-data:/var/lib/mysql
+
+ 
+
+    networks:
+
+      - student-network
+
+ 
+
+    healthcheck:
+
+      test:
+
+        - CMD-SHELL
+
+        - mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+
+      interval: 10s
+
+      timeout: 5s
+
+      retries: 10
+
+      start_period: 30s
+
+ 
+
+    restart: unless-stopped
+
+ 
+
+# Network definition
+
+networks:
+
+  student-network:
+
+    driver: bridge
+
+ 
+
+# Volume definition
+
+volumes:
+
+  student-data:
