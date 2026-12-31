@@ -1,0 +1,37 @@
+name: Docker Compose CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create .env file for testing
+        run: |
+          cat <<EOF > .env
+          DB_ROOT_PASSWORD=rootpass
+          DB_NAME=studentdb
+          DB_USER=studentuser
+          DB_PASSWORD=studentpass
+          EOF
+
+      - name: Build and start Docker Compose services
+        run: docker compose up --build -d
+
+      - name: Wait for services to become healthy
+        run: sleep 15
+
+      - name: Verify web container is serving on port 3000
+        run: curl -f http://localhost:3000
+
+      - name: Tear down containers
+        if: always()
+        run: docker compose down -v
